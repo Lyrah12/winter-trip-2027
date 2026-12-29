@@ -14,7 +14,7 @@
 4. 在 Actions 中确认部署成功；如首次运行失败，设置 Pages 后手动重跑工作流。
 5. 预期地址为 `https://lyrah12.github.io/winter-trip-2027/`，实际以部署输出为准。
 
-工作流只发布 `index.html`、`style.css`、`script.js`，不会发布此目录的其他文件。
+工作流只发布 `index.html`、`style.css`、`script.js`、`shenyang.webp`、`oldtown.webp`，不会发布此目录的其他文件。
 
 ## 内容维护
 
@@ -23,3 +23,9 @@
 - 清单勾选仅存在当前浏览器的 localStorage，不会在群友之间同步；浏览器禁止存储时，勾选仍可在当前页面使用。
 - 所有价格、车次及预约要求均来自提供的计划，尚未向官方核验。
 - 网页无访问控制，发布后任何获得链接的人都能查看。页面不包含联系人邮箱。
+
+## 行李和地图
+
+- 行李清单与预约清单独立保存在当前浏览器。修改物品时保留已使用的 data-pack 编号。
+- 沈阳全图和老城局部图由 OpenFreeMap 的 OpenMapTiles 矢量数据绘制，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。底图为本地 WebP，不依赖在线地图服务。
+- 地点与行程关联见 script.js 中的 stops，地理位置用于行程概览。壹号公馆按津桥路小区位置标注，具体入口以入住信息为准，大连暂无标点。
