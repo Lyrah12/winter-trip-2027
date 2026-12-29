@@ -7,8 +7,10 @@
   <meta name="description" content="2027 年 1 月 20—27 日，沈阳与大连八日冬游。购票预约清单、列车信息与每日行程。">
   <title>往北，去看冬天 · 沈阳 × 大连 2027</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232b5147'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='43' fill='%23f5f1e8'%3E冬%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css?v=pin8-aligned1">
-  <script src="./script.js?v=selected-route1" defer></script>
+  <link rel="preload" as="image" href="./shenyang.webp">
+  <link rel="preload" as="image" href="./oldtown.webp">
+  <link rel="stylesheet" href="./style.css?v=budget-routes2">
+  <script src="./script.js?v=budget-routes2" defer></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -26,9 +28,10 @@
     <a class="brand" href="#"><span class="brand-icon" aria-hidden="true"><svg class="snowflake" width="1em" height="1em" focusable="false"><use href="#winter-flake"/></svg></span> 北行手记 <span class="brand-en">THE WINTER JOURNAL</span></a>
     <nav class="top-nav" aria-label="手记导航">
       <a class="top-link" href="#checklist">出发前清单<span aria-hidden="true">↘</span></a>
-      <a class="top-link" href="#itinerary">八日行程册<span aria-hidden="true">↘</span></a>
       <a class="top-link" href="#packing">行李清单<span aria-hidden="true">↘</span></a>
       <a class="top-link" href="#map">足迹地图<span aria-hidden="true">↘</span></a>
+      <a class="top-link" href="#itinerary">八日行程册<span aria-hidden="true">↘</span></a>
+      <a class="top-link" href="#budget">旅行预算<span aria-hidden="true">↘</span></a>
     </nav>
   </header>
 
@@ -132,7 +135,8 @@
       <div class="atlas">
         <div>
           <div class="sheet">
-            <img src="./shenyang.webp" width="1800" height="2268" loading="lazy" alt="沈阳市区静态地图，北上南下">
+            <img id="map-city" src="./shenyang.webp" width="1800" height="2268" loading="eager" decoding="async" alt="沈阳市区全图">
+            <img id="map-detail" src="./oldtown.webp" width="1800" height="2268" loading="eager" decoding="async" alt="沈阳老城放大图" hidden>
             <svg id="routes" viewBox="0 0 1800 2268" aria-hidden="true" focusable="false"></svg>
             <div id="pins"></div>
             <button id="zoom" type="button">放大老城</button>
@@ -144,7 +148,7 @@
           <div id="spot" aria-live="polite"></div>
           <div id="directory"></div>
           <p class="route-key route-day-2" aria-live="polite">01.21 ＞＞＞ · 当前路线</p>
-          <p>仅显示当前选中地点当天的「＞＞＞」路线；点击其他日期的地点即可切换。01.22 路线在老城放大图中查看。连线仅示意游览顺序，实际交通路线请另查导航。点击编号或地点查看安排。「住」标示壹号公馆小区，具体入口以入住信息为准。</p>
+          <ol id="route-order" aria-label="当天路线顺序"></ol>
         </div>
       </div>
     </section>
@@ -155,18 +159,47 @@
         <a href="#day1"><small>DAY 1</small><span>01.20</span></a><a href="#day2"><small>DAY 2</small><span>01.21</span></a><a href="#day3"><small>DAY 3</small><span>01.22</span></a><a href="#day4"><small>DAY 4</small><span>01.23</span></a><a href="#day5"><small>DAY 5</small><span>01.24</span></a><a href="#day6"><small>DAY 6</small><span>01.25</span></a><a href="#day7"><small>DAY 7</small><span>01.26</span></a><a href="#day8"><small>DAY 8</small><span>01.27</span></a>
       </nav>
       <div class="days">
-        <article class="day-card" id="day1"><div class="day-side"><span class="day-no">01</span><span class="day-date">01.20 / 周三</span><span class="city-label">在路上</span></div><div class="day-body"><div class="day-title"><h3>出发，把日常留在身后</h3><span class="day-theme">北上的夜车</span></div><p class="day-lead">章丘出发，经济南中转，睡一觉就到沈阳。</p><div class="train-ticket"><div class="ticket-top"><strong>K8158</strong><span>01 月 20 日 <b>¥18</b></span></div><div class="ticket-route"><div><strong>19:33</strong><span>章丘</span></div><div class="ticket-arrow"><span>33 分钟</span><i></i></div><div><strong>20:06</strong><span>济南</span></div></div></div><div class="transfer-note">济南站中转 · 间隔 1 小时 05 分钟</div><div class="train-ticket"><div class="ticket-top"><strong>V1450</strong><span>01 月 20 日 <b>¥135.5</b></span></div><div class="ticket-route"><div><strong>21:11</strong><span>济南</span></div><div class="ticket-arrow"><span>14 小时 22 分钟</span><i></i></div><div><strong>11:33<sup>+1 天</sup></strong><span>沈阳北</span></div></div></div></div></article>
+        <article class="day-card" id="day1"><div class="day-side"><span class="day-no">01</span><span class="day-date">01.20 / 周三</span><span class="city-label">在路上</span></div><div class="day-body"><div class="day-title"><h3>出发，把日常留在身后</h3><span class="day-theme">北上的夜车</span></div><p class="day-lead">章丘出发，经济南中转，睡一觉就到沈阳。</p><div class="train-ticket"><div class="ticket-top"><strong>K8158 <span class="exchange">兑</span></strong><span>01 月 20 日 <b>¥18</b></span></div><div class="ticket-route"><div><strong>19:33</strong><span>章丘</span></div><div class="ticket-arrow"><span>33 分钟</span><i></i></div><div><strong>20:06</strong><span>济南</span></div></div></div><div class="transfer-note">济南站中转 · 间隔 1 小时 05 分钟</div><div class="train-ticket"><div class="ticket-top"><strong>V1450 <span class="exchange">兑</span></strong><span>01 月 20 日 <b>¥135.5</b></span></div><div class="ticket-route"><div><strong>21:11</strong><span>济南</span></div><div class="ticket-arrow"><span>14 小时 22 分钟</span><i></i></div><div><strong>11:33<sup>+1 天</sup></strong><span>沈阳北</span></div></div></div></div></article>
 
-        <article class="day-card" id="day2"><div class="day-side"><span class="day-no">02</span><span class="day-date">01.21 / 周四</span><span class="city-label">沈阳</span></div><div class="day-body"><div class="day-title"><h3>初见盛京，先吃顿热乎的</h3><span class="day-theme">烤肉 · 冰面</span></div><ol class="timeline"><li><span class="time">11:33</span><div><h4>抵达沈阳北站</h4><p>开启沈阳的第一天。</p></div></li><li><span class="time">中午</span><div><h4>壹号公馆放行李</h4><p>轻装出门，再去西塔吃烤肉。</p><span class="pill">西塔 · 烤肉</span></div></li><li><span class="time">下午</span><div><h4>北陵公园滑冰</h4><p>在冰面上，认真快乐一下午。</p><div class="pills"><span class="pill">门票 ¥5</span><span class="pill">单人车 ¥20 / 人</span><span class="pill">无需预约</span></div></div></li></ol></div></article>
+        <article class="day-card" id="day2"><div class="day-side"><span class="day-no">02</span><span class="day-date">01.21 / 周四</span><span class="city-label">沈阳</span></div><div class="day-body"><div class="day-title"><h3>初见盛京，先吃顿热乎的</h3><span class="day-theme">烤肉 · 冰面</span></div><ol class="timeline"><li><span class="time">11:33</span><div><h4>抵达沈阳北站</h4><p>开启沈阳的第一天。</p></div></li><li><span class="time">中午</span><div><h4>壹号公馆放行李</h4><p>轻装出门，再去西塔吃烤肉。</p><span class="pill">西塔 · 烤肉</span></div></li><li><span class="time">下午</span><div><h4>北陵公园滑冰</h4><p>在冰面上，认真快乐一下午。</p><div class="pills"><span class="pill">门票 ¥5</span><span class="pill">单人车 ¥20 / 人</span><span class="pill">无需预约</span></div></div></li><li><span class="time">晚上</span><div><h4>返回壹号公馆</h4><p>从北陵公园回酒店休息。</p></div></li></ol></div></article>
 
-        <article class="day-card" id="day3"><div class="day-side"><span class="day-no">03</span><span class="day-date">01.22 / 周五</span><span class="city-label">沈阳</span></div><div class="day-body"><div class="day-title"><h3>红墙旧事，街巷烟火</h3><span class="day-theme">老城漫游</span></div><ol class="timeline"><li><span class="time">中午</span><div><h4>韩餐 / 中街逛吃</h4><p>午饭二选一，给下午补充能量。</p></div></li><li><span class="time">下午</span><div><h4>沈阳故宫</h4><div class="pills"><span class="pill">¥25 / 位</span><span class="pill">游览 2.5—3 小时</span><span class="pill accent">提前 5 天预约</span></div></div></li><li><span class="time">接着</span><div><h4>张学良旧居</h4><div class="pills"><span class="pill">¥18 / 位</span><span class="pill">游览约 1 小时</span><span class="pill accent">提前 7 天预约</span></div></div></li><li><span class="time">之后</span><div><h4>小南天主教堂</h4><span class="pill">无需预约</span></div></li><li><span class="time">晚上</span><div><h4>吃一顿烧烤</h4><p>用一顿烧烤，结束老城的一天。</p></div></li></ol><aside class="small-note">安排提示：下午景点较集中，具体顺序与入场时间待预约后确认，出发前再核对开放时间。</aside></div></article>
+        <article class="day-card" id="day3"><div class="day-side"><span class="day-no">03</span><span class="day-date">01.22 / 周五</span><span class="city-label">沈阳</span></div><div class="day-body"><div class="day-title"><h3>红墙旧事，街巷烟火</h3><span class="day-theme">老城漫游</span></div><ol class="timeline"><li><span class="time">出发</span><div><h4>从壹号公馆出发</h4><p>前往中街，开始今天的老城漫游。</p></div></li><li><span class="time">中午</span><div><h4>韩餐 / 中街逛吃</h4><p>午饭二选一，给下午补充能量。</p></div></li><li><span class="time">下午</span><div><h4>沈阳故宫</h4><div class="pills"><span class="pill">¥25 / 位</span><span class="pill">游览 2.5—3 小时</span><span class="pill accent">提前 5 天预约</span></div></div></li><li><span class="time">接着</span><div><h4>张学良旧居</h4><div class="pills"><span class="pill">¥18 / 位</span><span class="pill">游览约 1 小时</span><span class="pill accent">提前 7 天预约</span></div></div></li><li><span class="time">之后</span><div><h4>小南天主教堂</h4><span class="pill">无需预约</span></div></li><li><span class="time">晚上</span><div><h4>一顿烧烤（奉天街店）</h4><p>逛完教堂去吃晚饭。</p></div></li><li><span class="time">饭后</span><div><h4>返回壹号公馆</h4><p>晚饭后回酒店休息。</p></div></li></ol><aside class="small-note">安排提示：下午景点较集中，具体顺序与入场时间待预约后确认，出发前再核对开放时间。</aside></div></article>
 
-        <article class="day-card" id="day4"><div class="day-side"><span class="day-no">04</span><span class="day-date">01.23 / 周六</span><span class="city-label">沈阳 → 大连</span></div><div class="day-body"><div class="day-title"><h3>从一座城的早市，到另一座城的海</h3><span class="day-theme">下一站，大连</span></div><ol class="timeline"><li><span class="time">09:00</span><div><h4>小河沿早市</h4><p>逛吃约 1 小时。</p></div></li><li><span class="time">上午</span><div><h4>辽宁省博物馆</h4><div class="pills"><span class="pill">游览约 3 小时</span><span class="pill">无需预约</span></div></div></li><li><span class="time">15:37</span><div><h4>乘车前往大连</h4><p>提前结束参观，留足取行李、去车站与进站时间。</p></div></li></ol><div class="train-ticket"><div class="ticket-top"><strong>V716 <span class="exchange">兑</span></strong><span>01 月 23 日 <b>¥100.5</b></span></div><div class="ticket-route"><div><strong>15:37</strong><span>沈阳</span></div><div class="ticket-arrow"><span>5 小时 21 分钟</span><i></i></div><div><strong>20:58</strong><span>大连</span></div></div></div><div class="hotel-note"><span aria-hidden="true">⌂</span><div><h4>晚上 · 入住酒店，整顿休息</h4><p>首选中山广场附近（市中心），或星海广场附近（靠海）。具体酒店待定。</p></div></div><aside class="small-note">安排提示：早市、博物馆与火车站之间需要转场，博物馆参观时长可按实际交通调整。</aside></div></article>
+        <article class="day-card" id="day4"><div class="day-side"><span class="day-no">04</span><span class="day-date">01.23 / 周六</span><span class="city-label">沈阳 → 大连</span></div><div class="day-body"><div class="day-title"><h3>从一座城的早市，到另一座城的海</h3><span class="day-theme">下一站，大连</span></div><ol class="timeline"><li><span class="time">出发</span><div><h4>从壹号公馆出发</h4><p>出发去小河沿早市吃早餐。</p></div></li><li><span class="time">09:00</span><div><h4>小河沿早市</h4><p>逛吃约 1 小时。</p></div></li><li><span class="time">上午</span><div><h4>辽宁省博物馆</h4><div class="pills"><span class="pill">游览约 3 小时</span><span class="pill">无需预约</span></div></div></li><li><span class="time">乘车前</span><div><h4>返回壹号公馆取行李</h4><p>取好行李后前往沈阳站。</p></div></li><li><span class="time">15:37</span><div><h4>乘车前往大连</h4><p>提前结束参观，留足取行李、去车站与进站时间。</p></div></li></ol><div class="train-ticket"><div class="ticket-top"><strong>V716 <span class="exchange">兑</span></strong><span>01 月 23 日 <b>¥54.5</b></span></div><div class="ticket-route"><div><strong>15:37</strong><span>沈阳</span></div><div class="ticket-arrow"><span>5 小时 21 分钟</span><i></i></div><div><strong>20:58</strong><span>大连</span></div></div></div><div class="hotel-note"><span aria-hidden="true">⌂</span><div><h4>晚上 · 入住酒店，整顿休息</h4><p>首选中山广场附近（市中心），或星海广场附近（靠海）。具体酒店待定。</p></div></div><aside class="small-note">安排提示：早市、博物馆与火车站之间需要转场，博物馆参观时长可按实际交通调整。</aside></div></article>
 
         <article class="day-card pending" id="day5"><div class="day-side"><span class="day-no">05</span><span class="day-date">01.24 / 周日</span><span class="city-label">大连</span></div><div class="day-body"><div class="day-title"><h3>大连的第一天</h3><span class="pending-tag">待一起填满</span></div><p>留一页给海风，也留一页给我们的新主意。</p><div class="blank-line"><span>地点 / 美食 / 想做的事</span><i></i></div></div></article>
         <article class="day-card pending" id="day6"><div class="day-side"><span class="day-no">06</span><span class="day-date">01.25 / 周一</span><span class="city-label">大连</span></div><div class="day-body"><div class="day-title"><h3>大连的第二天</h3><span class="pending-tag">待一起填满</span></div><p>不用急，今天的故事还没写好。</p><div class="blank-line"><span>地点 / 美食 / 想做的事</span><i></i></div></div></article>
         <article class="day-card pending" id="day7"><div class="day-side"><span class="day-no">07</span><span class="day-date">01.26 / 周二</span><span class="city-label">大连</span></div><div class="day-body"><div class="day-title"><h3>大连的第三天</h3><span class="pending-tag">待一起填满</span></div><p>把想去的地方，慢慢变成去过的地方。</p><div class="blank-line"><span>地点 / 美食 / 想做的事</span><i></i></div></div></article>
         <article class="day-card pending" id="day8"><div class="day-side"><span class="day-no">08</span><span class="day-date">01.27 / 周三</span><span class="city-label">大连</span></div><div class="day-body"><div class="day-title"><h3>大连的第四天</h3><span class="pending-tag">待一起填满</span></div><p>再收集一点冬天。今日行程与返程安排待补充。</p><div class="blank-line"><span>地点 / 美食 / 返程安排</span><i></i></div></div></article>
+      </div>
+    </section>
+
+    <section class="section wrap" id="budget" aria-labelledby="budget-title">
+      <div class="section-heading"><div><p class="eyebrow">A LITTLE PLAN FOR EVERY YUAN</p><h2 id="budget-title">花费有数，出发有底<span class="heading-dot">。</span></h2></div><span class="section-number">05 / 旅行预算</span></div>
+      <p class="budget-intro">按每人计算 · 金额可修改，自动保存在当前浏览器。勾选「兑」的车票按现金 ¥0 计入。</p>
+      <div class="budget-summary" aria-live="polite">
+        <div><span>已填现金预算 / 人</span><strong id="budget-total">¥68.00</strong></div>
+        <div><span>兑换车票票面合计</span><strong id="budget-redeemed">¥208.00</strong></div>
+        <div><span>还待补充</span><strong id="budget-pending">5 项</strong></div>
+      </div>
+      <div class="budget-grid">
+        <fieldset class="budget-card"><legend>车票与门票</legend>
+          <div class="budget-row"><label for="budget-k8158">K8158</label><div><input id="budget-k8158" data-budget="k8158" type="number" min="0" max="1000000" step="0.01" value="18" aria-label="K8158 每人票价（元）"><label class="redeem"><input type="checkbox" data-redeem="k8158" checked>兑</label></div></div>
+          <div class="budget-row"><label for="budget-v1450">V1450</label><div><input id="budget-v1450" data-budget="v1450" type="number" min="0" max="1000000" step="0.01" value="135.5" aria-label="V1450 每人票价（元）"><label class="redeem"><input type="checkbox" data-redeem="v1450" checked>兑</label></div></div>
+          <div class="budget-row"><label for="budget-v716">V716</label><div><input id="budget-v716" data-budget="v716" type="number" min="0" max="1000000" step="0.01" value="54.5" aria-label="V716 每人票价（元）"><label class="redeem"><input type="checkbox" data-redeem="v716" checked>兑</label></div></div>
+          <div class="budget-row"><label for="budget-park">北陵公园门票</label><input id="budget-park" data-budget="park" type="number" min="0" max="1000000" step="0.01" value="5"></div>
+          <div class="budget-row"><label for="budget-ice">北陵单人冰车</label><input id="budget-ice" data-budget="ice" type="number" min="0" max="1000000" step="0.01" value="20"></div>
+          <div class="budget-row"><label for="budget-palace">沈阳故宫</label><input id="budget-palace" data-budget="palace" type="number" min="0" max="1000000" step="0.01" value="25"></div>
+          <div class="budget-row"><label for="budget-residence">张学良旧居</label><input id="budget-residence" data-budget="residence" type="number" min="0" max="1000000" step="0.01" value="18"></div>
+        </fieldset>
+        <fieldset class="budget-card"><legend>旅途里的日常</legend>
+          <div class="budget-row"><label for="budget-hotel">住宿（每人分摊总额）</label><input id="budget-hotel" data-budget="hotel" type="number" min="0" max="1000000" step="0.01" placeholder="待补充"></div>
+          <div class="budget-row"><label for="budget-meals">餐饮（全程）</label><input id="budget-meals" data-budget="meals" type="number" min="0" max="1000000" step="0.01" placeholder="待补充"></div>
+          <div class="budget-row"><label for="budget-local">市内交通（全程）</label><input id="budget-local" data-budget="local" type="number" min="0" max="1000000" step="0.01" placeholder="待补充"></div>
+          <div class="budget-row"><label for="budget-return">返程车票</label><input id="budget-return" data-budget="return" type="number" min="0" max="1000000" step="0.01" placeholder="待补充"></div>
+          <div class="budget-row"><label for="budget-other">其他门票与备用金</label><input id="budget-other" data-budget="other" type="number" min="0" max="1000000" step="0.01" placeholder="待补充"></div>
+          <p class="budget-status" id="budget-status">未填写项目尚未计入，当前金额为部分预算。</p>
+        </fieldset>
       </div>
     </section>
 

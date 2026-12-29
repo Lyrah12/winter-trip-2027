@@ -144,3 +144,29 @@
 #map .pin.hotel,.place.hotel b{background:#91512f;color:white;border-radius:7px;font:600 14px var(--sans)}
 #map .pin.hotel[aria-pressed=true],.place.hotel[aria-pressed=true] b{background:var(--red)}
 .pin.hotel::before{content:"壹号公馆";position:absolute;bottom:calc(100% + 5px);white-space:nowrap;font:600 12px var(--sans);color:#763e26;background:var(--card);padding:3px 6px;border-radius:3px;box-shadow:0 1px 5px #293e3522}
+
+.sheet img[hidden]{display:none}
+#route-order{list-style:none;padding:0;margin:12px 0;display:flex;flex-wrap:wrap;gap:4px 12px}
+#route-order li{display:flex;align-items:center;gap:10px}
+#route-order li:not(:last-child)::after{content:"→";color:var(--muted)}
+#map #route-order .place{font-size:12px;min-height:32px}
+#route-order .place b{display:none}
+.budget-intro,.budget-status{font-size:12px;color:var(--muted)}
+.budget-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}
+.budget-summary>div{padding:20px;background:var(--soft);border:1px solid var(--line);border-radius:5px}
+.budget-summary span{display:block;font-size:12px;color:var(--muted)}
+.budget-summary strong{display:block;font:30px/1.6 Georgia,var(--sans);color:var(--green);overflow-wrap:anywhere}
+.budget-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.budget-card{min-width:0;margin:0;padding:15px 22px 20px;border:1px solid var(--line);border-radius:5px;background:var(--card)}
+.budget-card legend{padding:0 8px;font:600 20px var(--serif)}
+.budget-row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:58px;border-bottom:1px dashed var(--line);font-size:13px}
+.budget-row>div{display:flex;align-items:center;gap:10px}
+.budget-row input[type=number]{width:105px;min-height:38px;padding:5px 8px;border:1px solid #bdc9b8;border-radius:4px;background:var(--paper);color:var(--ink);text-align:right}
+.budget-row input:invalid{border-color:var(--red)}
+.budget-row input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.redeem{display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--green)}
+.redeem input{width:16px;height:16px;accent-color:var(--green)}
+.top-nav{gap:clamp(10px,1.8vw,24px)}
+@media(max-width:1050px){.brand-en{display:none}}
+@media(max-width:740px){.budget-grid{grid-template-columns:1fr}.budget-summary{gap:8px}.budget-summary>div{padding:12px 9px}.budget-summary span{font-size:10px}.budget-summary strong{font-size:23px}.budget-card{padding:12px 15px}.top-nav{flex-wrap:wrap;justify-content:flex-start;gap:0 17px}.top-link{font-size:12px}}
+@media print{.budget-summary,.budget-card{break-inside:avoid}.budget-row input{border:0;background:transparent}}
