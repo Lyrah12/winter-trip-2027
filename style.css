@@ -82,6 +82,13 @@
 .atlas{display:grid;grid-template-columns:minmax(0,490px) 1fr;gap:clamp(18px,4vw,54px)}
 .sheet{position:relative;border:1px solid #c7c5b4;isolation:isolate;background:var(--soft);border-radius:6px;overflow:hidden}
 .sheet img{display:block;width:100%;height:auto;aspect-ratio:5/6.3}
+#routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.route-day-2{color:var(--green)}
+.route-day-3{color:#91512f}
+.route-day-4{color:#365f91}
+#routes polyline{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+#routes text{fill:currentColor;stroke:var(--card);stroke-width:10;paint-order:stroke;stroke-linejoin:round;font:700 44px var(--sans)}
+.route-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600}
 #map button{border:0;color:var(--green);background:transparent;padding:0}
 #map .pin,#zoom,.north{position:absolute}
 #map .pin{transform:translate(-50%,-50%);display:grid;place-items:center;width:32px;height:32px;border:2px solid white;color:white;background:var(--green);border-radius:50%;box-shadow:0 2px 6px #293e3550;font:600 14px Georgia,serif}

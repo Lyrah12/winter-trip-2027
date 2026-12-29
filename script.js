@@ -66,6 +66,36 @@ const stops = [
 // 津桥路与滂江街路口向西约 300 米，按小区标注。
 const hotel = stops.length;
 stops.push(["壹号公馆",5.836,7.035,2,"沈阳北站到站后先放行李，再去西塔。小区在大东区津桥路与滂江街路口以西约 300 米。"]);
+const dayRoutes = [
+  { day: 2, order: [0, hotel, 1, 2] },
+  { day: 3, order: [3, 4, 5, 6] },
+  { day: 4, order: [7, 8, 9] }
+];
+const routes = document.querySelector("#routes");
+function drawRoutes(detail, left, top, width, height) {
+  const svgNS = "http://www.w3.org/2000/svg";
+  routes.replaceChildren();
+  for (const {day, order} of dayRoutes) {
+    if ((day === 3) !== detail) continue;
+    const points = order.map(i => [(stops[i][1]-left)/width*1800, (stops[i][2]-top)/height*2268]);
+    const group = document.createElementNS(svgNS, "g");
+    group.setAttribute("class", `route-day-${day}`);
+    const line = document.createElementNS(svgNS, "polyline");
+    line.setAttribute("points", points.map(point => point.join(",")).join(" "));
+    group.append(line);
+    for (let i = 1; i < points.length; i++) {
+      const [x, y] = points[i-1];
+      const dx = points[i][0]-x, dy = points[i][1]-y;
+      const arrow = document.createElementNS(svgNS, "text");
+      arrow.setAttribute("transform", `translate(${x+dx/2} ${y+dy/2}) rotate(${Math.atan2(dy,dx)*180/Math.PI})`);
+      arrow.setAttribute("text-anchor", "middle");
+      arrow.setAttribute("dominant-baseline", "central");
+      arrow.textContent = "＞＞＞";
+      group.append(arrow);
+    }
+    routes.append(group);
+  }
+}
 const pins = document.querySelector("#pins");
 const directory = document.querySelector("#directory");
 const zoom = document.querySelector("#zoom");
@@ -96,6 +126,7 @@ function drawMap(detail) {
   base.src = detail ? "./oldtown.webp" : "./shenyang.webp";
   base.alt = detail ? "沈阳老城放大图" : "沈阳市区全图";
   zoom.textContent = detail ? "返回全图" : "放大老城";
+  drawRoutes(detail, left, top, width, height);
   pins.replaceChildren();
   stops.forEach(([,x,y],i) => {
     if (inOldTown(i) !== detail) return;

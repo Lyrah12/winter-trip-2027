@@ -29,3 +29,4 @@
 - 行李清单与预约清单独立保存在当前浏览器。修改物品时保留已使用的 data-pack 编号。
 - 沈阳全图和老城局部图由 OpenFreeMap 的 OpenMapTiles 矢量数据绘制，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。底图为本地 WebP，不依赖在线地图服务。
 - 地点与行程关联见 script.js 中的 stops，地理位置用于行程概览。壹号公馆按津桥路小区位置标注，具体入口以入住信息为准，大连暂无标点。
+- 每日地图连线顺序见 script.js 中的 dayRoutes；「＞＞＞」表示游览方向，仅示意行程顺序，不代表实际交通路线。1 月 22 日路线在老城放大图显示。
