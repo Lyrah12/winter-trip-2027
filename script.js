@@ -76,7 +76,7 @@ function drawRoutes(detail, left, top, width, height) {
   const svgNS = "http://www.w3.org/2000/svg";
   routes.replaceChildren();
   for (const {day, order} of dayRoutes) {
-    if ((day === 3) !== detail) continue;
+    if (day !== stops[selected][3] || (day === 3) !== detail) continue;
     const points = order.map(i => [(stops[i][1]-left)/width*1800, (stops[i][2]-top)/height*2268]);
     const group = document.createElementNS(svgNS, "g");
     group.setAttribute("class", `route-day-${day}`);
@@ -146,9 +146,13 @@ function drawMap(detail) {
   }
 }
 function selectStop(i) {
-  if (!pins.childElementCount || inOldTown(selected) !== inOldTown(i)) drawMap(inOldTown(i));
+  const redraw = !pins.childElementCount || stops[selected][3] !== stops[i][3];
   selected = i;
+  if (redraw) drawMap(inOldTown(i));
   const [name,,,day,note] = stops[i];
+  const key = document.querySelector(".route-key");
+  key.className = `route-key route-day-${day}`;
+  key.textContent = `01.${19+day} ＞＞＞ · 当前路线`;
   document.querySelectorAll("#map [data-index]").forEach(el => {
     el.setAttribute("aria-pressed",Number(el.dataset.index) === i);
   });
