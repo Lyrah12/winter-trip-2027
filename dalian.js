@@ -3,7 +3,7 @@ const dalianDays = [
   {
     "day": 5,
     "title": "从渔港到东港，把海风装进口袋",
-    "theme": "棒棰岛 · 东港",
+    "theme": "菱角湾 · 东港",
     "stops": [
       [
         "酒店",
@@ -12,11 +12,11 @@ const dalianDays = [
         "具体酒店与入口待确认。"
       ],
       [
-        "棒棰岛",
+        "菱角湾",
         "10km · 车程25min／地铁1h",
         [
-          38.879,
-          121.722
+          38.867,
+          121.667
         ],
         ""
       ],
@@ -322,10 +322,17 @@ function drawDalianLive(day) {
   day.stops.forEach(([name,,coordinate], index) => {
     if (!coordinate) { previous = null; return; }
     coordinates.push(coordinate);
-    if (previous) L.polyline([previous, coordinate], {color:dalianColors[day.day],weight:3,dashArray:"7 7"}).addTo(dalianLayer);
+    if (previous) {
+      L.polyline([previous, coordinate], {color:dalianColors[day.day],weight:3,dashArray:"7 7"}).addTo(dalianLayer);
+      const angle = Math.atan2(-(coordinate[0]-previous[0]), (coordinate[1]-previous[1])*Math.cos(coordinate[0]*Math.PI/180))*180/Math.PI;
+      L.marker([(previous[0]+coordinate[0])/2,(previous[1]+coordinate[1])/2], {
+        interactive:false,
+        icon:L.divIcon({className:"dalian-direction",html:`<span style="color:${dalianColors[day.day]};transform:rotate(${angle}deg)">＞＞</span>`,iconSize:[36,20],iconAnchor:[18,10]})
+      }).addTo(dalianLayer);
+    }
     const label = document.createElement("span");
     label.textContent = `${index+1}. ${name}`;
-    L.circleMarker(coordinate,{radius:9,color:"#fff",weight:2,fillColor:dalianColors[day.day],fillOpacity:1})
+    L.marker(coordinate,{icon:L.divIcon({className:"dalian-marker",html:`<b style="background:${dalianColors[day.day]}">${index+1}</b>`,iconSize:[28,28],iconAnchor:[14,14]}),title:name})
       .addTo(dalianLayer).bindTooltip(label).on("click",()=>selectDalianStop(index));
     previous = coordinate;
   });
@@ -379,7 +386,7 @@ function loadDalianMap() {
       }).addTo(dalianMap);
       tiles.once("tileload",()=>{
         surface.style.visibility="visible";
-        document.querySelector("#dalian-overview").hidden=true;
+        document.querySelector("#dalian-overview").setAttribute("hidden", "");
         dalianStatus.textContent="在线底图 © OpenStreetMap · 虚线表示游览顺序";
       });
       tiles.on("tileerror",()=>{dalianStatus.textContent="部分底图加载失败，可使用路线清单或打开高德地图搜索。";});
