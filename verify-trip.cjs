@@ -126,10 +126,10 @@ function environment(saved = new Map()) {
     env.run(`selectDalianDay(${day})`);
     assert.equal(env.run('dalianDay'), day);
     assert.equal(env.get('#dalian-order').children.length, env.run('dalianDays.find(d=>d.day===dalianDay).stops.length'));
-    const expectedPins=env.run('dalianDays.find(d=>d.day===dalianDay).stops.filter(stop=>stop[2]).length');
+    const expectedPins=env.run('Object.values(dalianHotels).filter(h=>inDalianView(h.coordinate,dalianView)).length + dalianDays.find(d=>d.day===dalianDay).stops.filter(stop=>stop[2] && !Object.values(dalianHotels).some(h=>h.name===stop[0]) && inDalianView(stop[2],dalianView)).length');
     assert.equal(env.get('#dalian-pins').children.length,expectedPins);
     for(const pin of env.get('#dalian-pins').children) assert.match(pin.style.cssText,/--day-color:/);
-    const points=env.run('dalianDays.find(d=>d.day===dalianDay).stops.filter(stop=>stop[2]).map(stop=>projectDalian(stop[2]))');
+    const points=env.run('dalianDays.find(d=>d.day===dalianDay).stops.filter(stop=>stop[2]).map(stop=>projectDalian(stop[2],"full"))');
     for(const [x,y] of points) assert.ok(x>0 && x<1800 && y>0 && y<1440);
   }
   env.run('selectDalianDay(7); selectDalianStop(4)');
@@ -155,9 +155,36 @@ function environment(saved = new Map()) {
   assert.ok(!/leaflet|tile\.openstreetmap|unpkg\.com|fetch\(/i.test(dalianScript));
   assert.match(html,/src="\.\/dalian.webp"/);
   assert.equal(fs.readFileSync('dalian.webp').toString('ascii',8,12),'WEBP');
+  for(const view of ['east','center','coast']) {
+    assert.equal(fs.readFileSync(`dalian-${view}.webp`).toString('ascii',8,12),'WEBP');
+    assert.match(html,new RegExp(`id="dalian-image-${view}"`));
+  }
+  assert.equal(env.run('dalianDays[0].stops[0][0]'), '融创壹号院（ONE SINO PARK）');
+  assert.equal(env.run('dalianDays[1].stops[8][0]'), 'the once · 那片海海景民宿');
+  assert.equal(env.run('dalianDays[2].stops[0][0]'), 'the once · 那片海海景民宿');
+  assert.equal(env.run('dalianDays[3].stops[0][0]'), 'the once · 那片海海景民宿');
+  env.run('selectDalianDay(6);selectDalianStop(2);setDalianView("full");setDalianView("coast");setDalianView("center")');
+  assert.equal(env.run('dalianDay'),6);
+  assert.equal(env.run('dalianSelected'),2);
+  assert.equal(env.get('#dalian-image-center').hidden,false);
+  assert.equal(env.get('#dalian-image-coast').hidden,true);
+  assert.equal(env.get('#dalian-image-full').hidden,true);
+  env.run('selectDalianHotel("once")');
+  assert.equal(env.get('#dalian-spot').children[1].textContent,'the once · 那片海海景民宿');
+  assert.match(env.get('#dalian-spot').children[2].textContent,/后两晚/);
+  env.run('selectDalianDay(5);setDalianView("full")');
+  assert.equal(env.get('#dalian-pins').children.filter(pin=>pin.dataset.dalianHotel==='sino').length,1);
+  assert.equal(env.get('#dalian-pins').children.filter(pin=>pin.dataset.dalianHotel==='once').length,1);
+  env.run('const shortSegment=document.createElementNS("http://www.w3.org/2000/svg","g");appendRouteSegment(shortSegment,[100,100],[170,100]);');
+  assert.equal(env.run('shortSegment.children.length'),1);
+  env.run('const longSegment=document.createElementNS("http://www.w3.org/2000/svg","g");appendRouteSegment(longSegment,[100,100],[700,100]);');
+  assert.equal(env.run('longSegment.children.filter(el=>el.attrs.class==="route-arrow").length'),1);
+  assert.equal(env.run('longSegment.children.some(el=>el.textContent)'),false);
+  assert.ok(!script.includes('＞＞＞'));
+  assert.ok(!dalianScript.includes('＞＞＞'));
   for(const day of [2,3,4]) {
     env.run(`selectStop(hotel,${day})`);
     assert.match(env.get('#route-order').children[0].children[0].style.cssText,/--day-color:/);
   }
-  console.log('PASS: offline map projection/markers, per-day map colors, hotel default/migration, saved edits, mutually exclusive return budget, existing routes, removed copy/links and grouped ticket content.');
+  console.log('PASS: three offline submaps, retained day/selection, named hotel routes and deduplicated markers, geometric arrows, map projection/colors, budget persistence and return choices.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

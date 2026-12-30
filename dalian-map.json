@@ -8,5 +8,39 @@
     1440
   ],
   "zoom": 13,
-  "source": "https://tiles.openfreemap.org/planet/20261227_080001_pt/{z}/{x}/{y}.pbf"
+  "source": "https://tiles.openfreemap.org/planet/20261227_080001_pt/{z}/{x}/{y}.pbf",
+  "views": {
+    "full": {
+      "file": "dalian.webp",
+      "left": 6861.15,
+      "top": 3132.05,
+      "width": 5.25,
+      "height": 4.2,
+      "zoom": 13
+    },
+    "east": {
+      "file": "dalian-east.webp",
+      "left": 6863.43,
+      "top": 3132.5,
+      "width": 3.1875,
+      "height": 2.55,
+      "zoom": 14
+    },
+    "center": {
+      "file": "dalian-center.webp",
+      "left": 6862.25,
+      "top": 3132.3,
+      "width": 2.4,
+      "height": 1.92,
+      "zoom": 14
+    },
+    "coast": {
+      "file": "dalian-coast.webp",
+      "left": 6861.6,
+      "top": 3133.7,
+      "width": 2.65,
+      "height": 2.12,
+      "zoom": 14
+    }
+  }
 }

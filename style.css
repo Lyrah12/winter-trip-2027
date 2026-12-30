@@ -210,6 +210,23 @@
 #dalian-routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #dalian-routes polyline{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 #dalian-routes text{fill:currentColor;stroke:var(--card);stroke-width:10;paint-order:stroke;font:700 44px var(--sans)}
+/* Clean directional chevrons, separated from destination markers. */
+#routes .route-segment,#dalian-routes .route-segment{stroke:currentColor;stroke-width:6;opacity:.72;stroke-linecap:round}
+.route-arrow,.route-arrow-halo{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.route-arrow-halo{stroke:var(--card);stroke-width:15}
+.route-arrow{stroke:currentColor;stroke-width:6}
+#dalian-routes .marker-leader{stroke:var(--green);stroke-width:3;opacity:.65;stroke-dasharray:7 5}
+.dalian-stays{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}
+#map .dalian-stays button{border:1px solid var(--line);border-radius:5px;background:var(--card);padding:12px 15px;text-align:left;min-height:64px}
+.dalian-stays strong{display:block;font-size:13px}
+.dalian-stays small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+#map .dalian-stays button[aria-pressed=true]{border-color:var(--green);background:var(--soft)}
+.dalian-views{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+#map .dalian-views button{padding:8px 13px;min-height:42px;border:1px solid var(--line);border-radius:4px;font-size:12px;background:var(--card)}
+#map .dalian-views button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--card)}
+#map .stay-pin{border-radius:7px;width:43px;font:600 12px var(--sans);z-index:2}
+.stay-pin::after{content:attr(data-label);position:absolute;bottom:calc(100% + 6px);white-space:nowrap;font:600 11px var(--sans);padding:3px 6px;border-radius:3px;background:var(--card);color:var(--green);box-shadow:0 1px 5px #293e3533}
+@media(max-width:600px){.dalian-stays{gap:8px}#map .dalian-stays button{padding:10px}.dalian-stays strong{font-size:12px}.dalian-stays small{font-size:10px}.dalian-views{gap:6px}#map .dalian-views button{padding:7px 10px}.stay-pin::after{font-size:10px}}
 .return-budget-group{padding-block:4px 10px}
 .return-budget-group .budget-row{border-bottom:0}
 .return-budget-options{margin-left:18px;padding-left:18px;border-left:2px solid var(--line)}

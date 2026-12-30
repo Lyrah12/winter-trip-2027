@@ -75,6 +75,31 @@ const dayRoutes = [
   { day: 4, order: [hotel, 7, 8, hotel, 9] }
 ];
 const routes = document.querySelector("#routes");
+// Geometric chevrons stay readable without text rotation or font differences.
+function appendRouteSegment(group, from, to, {width=1800,height=2268,points=[]}={}) {
+  const ns="http://www.w3.org/2000/svg";
+  const dx=to[0]-from[0],dy=to[1]-from[1],length=Math.hypot(dx,dy);
+  if (length<1) return;
+  const ux=dx/length,uy=dy/length;
+  const gap=Math.min(60,length*.2);
+  const start=[from[0]+ux*gap,from[1]+uy*gap];
+  const end=[to[0]-ux*gap,to[1]-uy*gap];
+  const line=document.createElementNS(ns,"polyline");
+  line.setAttribute("points",`${start[0]},${start[1]} ${end[0]},${end[1]}`);
+  line.setAttribute("class","route-segment");
+  group.append(line);
+  if(length<200) return;
+  const position=[.55,.38,.72].map(t=>[from[0]+dx*t,from[1]+dy*t]).find(([x,y])=>
+    x>70 && x<width-70 && y>70 && y<height-70 && points.every(p=>!p || Math.hypot(p[0]-x,p[1]-y)>100));
+  if(!position) return;
+  for(const style of ["route-arrow-halo","route-arrow"]) {
+    const arrow=document.createElementNS(ns,"path");
+    arrow.setAttribute("d","M -20 -13 L 0 0 L -20 13");
+    arrow.setAttribute("class",style);
+    arrow.setAttribute("transform",`translate(${position[0]} ${position[1]}) rotate(${Math.atan2(dy,dx)*180/Math.PI})`);
+    group.append(arrow);
+  }
+}
 function drawRoutes(detail, left, top, width, height) {
   const svgNS = "http://www.w3.org/2000/svg";
   routes.replaceChildren();
@@ -86,17 +111,7 @@ function drawRoutes(detail, left, top, width, height) {
     for (let i = 1; i < points.length; i++) {
       // Leave gaps at unlocated stops instead of inventing a restaurant location.
       if (!points[i-1] || !points[i]) continue;
-      const line = document.createElementNS(svgNS, "polyline");
-      line.setAttribute("points", [points[i-1], points[i]].map(point => point.join(",")).join(" "));
-      group.append(line);
-      const [x, y] = points[i-1];
-      const dx = points[i][0]-x, dy = points[i][1]-y;
-      const arrow = document.createElementNS(svgNS, "text");
-      arrow.setAttribute("transform", `translate(${x+dx/2} ${y+dy/2}) rotate(${Math.atan2(dy,dx)*180/Math.PI})`);
-      arrow.setAttribute("text-anchor", "middle");
-      arrow.setAttribute("dominant-baseline", "central");
-      arrow.textContent = "＞＞＞";
-      group.append(arrow);
+      appendRouteSegment(group,points[i-1],points[i],{points});
     }
     routes.append(group);
   }
@@ -173,7 +188,7 @@ function selectStop(i, day = stops[i][3]) {
   const [name,,,,note] = stops[i];
   const key = document.querySelector(".route-key");
   key.className = `route-key route-day-${day}`;
-  key.textContent = `01.${19+day} ＞＞＞ · 当前路线`;
+  key.textContent = `01.${19+day} · 当前路线`;
   document.querySelectorAll("#map [data-index]").forEach(el => {
     el.setAttribute("aria-pressed",String(Number(el.dataset.index) === i && Number(el.dataset.day) === day));
   });

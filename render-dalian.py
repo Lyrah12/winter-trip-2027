@@ -1,13 +1,23 @@
 """Render the offline Dalian basemap from OpenFreeMap / OpenMapTiles data."""
 from pathlib import Path
-import math, json, struct, concurrent.futures
+import math, json, struct, concurrent.futures, argparse
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / '.map-cache'
 CACHE.mkdir(exist_ok=True)
-LEFT, TOP, WIDTH, HEIGHT = 6861.15, 3132.05, 5.25, 4.2
+VIEWS = {
+    'full': ('dalian.webp',6861.15,3132.05,5.25,4.2,13),
+    'east': ('dalian-east.webp',6863.43,3132.5,3.1875,2.55,14),
+    'center': ('dalian-center.webp',6862.25,3132.3,2.4,1.92,14),
+    'coast': ('dalian-coast.webp',6861.6,3133.7,2.65,2.12,14)
+}
+parser=argparse.ArgumentParser()
+parser.add_argument('--view',choices=VIEWS,default='full')
+args=parser.parse_args()
+OUTPUT,LEFT,TOP,WIDTH,HEIGHT,ZOOM=VIEWS[args.view]
+TILE_FACTOR=2**(ZOOM-13)
 W, H = 1800, 1440
 SCALE = W / WIDTH
 
@@ -70,7 +80,7 @@ def decode_tile(data, tx, ty):
                         dx,dy=geometry[i:i+2];i+=2
                         x+=(dx>>1)^-(dx&1);y+=(dy>>1)^-(dy&1)
                         if command==1 and path:paths.append(path);path=[]
-                        path.append(((tx+x/extent-LEFT)*SCALE,(ty+y/extent-TOP)*SCALE))
+                        path.append((((tx+x/extent)/TILE_FACTOR-LEFT)*SCALE,((ty+y/extent)/TILE_FACTOR-TOP)*SCALE))
                 elif command==7:
                     if path: paths.append(path);path=[]
                 else:raise ValueError(command)
@@ -83,12 +93,12 @@ session.headers['User-Agent']='WinterTrip2027 offline itinerary basemap'
 metadata=ROOT/'dalian-map.json'
 tile_template=(json.loads(metadata.read_text(encoding='utf-8'))['source'] if metadata.exists() else session.get('https://tiles.openfreemap.org/planet',timeout=30).json()['tiles'][0])
 def fetch(tile):
-    x,y=tile;cache=CACHE/f'13-{x}-{y}.pbf'
+    x,y=tile;cache=CACHE/f'{ZOOM}-{x}-{y}.pbf'
     if not cache.exists():
-        r=session.get(tile_template.format(z=13,x=x,y=y),timeout=45);r.raise_for_status();cache.write_bytes(r.content)
+        r=session.get(tile_template.format(z=ZOOM,x=x,y=y),timeout=45);r.raise_for_status();cache.write_bytes(r.content)
     return decode_tile(cache.read_bytes(),x,y)
 
-tiles=[(x,y) for y in range(math.floor(TOP),math.ceil(TOP+HEIGHT)) for x in range(math.floor(LEFT),math.ceil(LEFT+WIDTH))]
+tiles=[(x,y) for y in range(math.floor(TOP*TILE_FACTOR),math.ceil((TOP+HEIGHT)*TILE_FACTOR)) for x in range(math.floor(LEFT*TILE_FACTOR),math.ceil((LEFT+WIDTH)*TILE_FACTOR))]
 features=[]
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
     for batch in pool.map(fetch,tiles):features.extend(batch)
@@ -144,6 +154,7 @@ for label,lat,lon in labels:
 # Name a few main roads for orientation, leaving the itinerary marker labels to the UI.
 for label,lat,lon in [('中山路',38.909,121.601),('滨海路',38.880,121.648),('人民路',38.927,121.655)]:
     draw.text(xy(lat,lon),label,font=small,fill='#7d8170',stroke_width=2,stroke_fill='#f5f1e8',anchor='mm')
-image.save(ROOT/'dalian.webp',quality=90,method=6)
-(ROOT/'dalian-map.json').write_text(json.dumps({'left':LEFT,'top':TOP,'width':WIDTH,'height':HEIGHT,'pixels':[W,H],'zoom':13,'source':tile_template},indent=2),encoding='utf-8')
-print(f'Saved dalian.webp ({(ROOT/"dalian.webp").stat().st_size} bytes)',flush=True)
+image.save(ROOT/OUTPUT,quality=90,method=6)
+if args.view=='full':
+    (ROOT/'dalian-map.json').write_text(json.dumps({'left':LEFT,'top':TOP,'width':WIDTH,'height':HEIGHT,'pixels':[W,H],'zoom':13,'source':tile_template,'views':{key:{'file':v[0],'left':v[1],'top':v[2],'width':v[3],'height':v[4],'zoom':v[5]} for key,v in VIEWS.items()}},indent=2),encoding='utf-8')
+print(f'Saved {OUTPUT} ({(ROOT/OUTPUT).stat().st_size} bytes)',flush=True)
