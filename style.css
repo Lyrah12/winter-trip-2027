@@ -177,10 +177,10 @@
 #map .cities button[aria-pressed=true],#map .dalian-days button[aria-pressed=true]{color:var(--green);border-bottom:2px solid var(--red);font-weight:600}
 .cities button:focus-visible,.dalian-days button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .dalian-days{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;font-size:13px}
-#dalian-map{height:570px;position:relative;background:var(--soft);border:1px solid var(--line);border-radius:6px;isolation:isolate;z-index:0}
-#dalian-overview{display:block;width:100%;height:100%}
-.dalian-marker b{display:grid;place-items:center;width:28px;height:28px;border:2px solid white;border-radius:50%;color:white;font:600 12px var(--sans);box-shadow:0 2px 5px #293e3533}
-.dalian-direction span{display:block;font:700 13px var(--sans);text-shadow:1px 1px white,-1px -1px white}
+
+
+
+
 #dalian-order{padding-left:24px;font-size:13px}
 #dalian-order li{padding:8px 0;border-bottom:1px dashed var(--line)}
 #dalian-order button{display:block;text-align:left;border:0;background:none;color:var(--green);font:inherit;cursor:pointer;padding:3px 0;min-height:32px}
@@ -189,11 +189,29 @@
 #dalian-spot p{font-size:13px;color:var(--muted)}
 #dalian-spot a{font-size:12px}
 #dalian-order small{display:block;font-size:11px;color:var(--muted)}
-.places a,.day-map-link{color:var(--green);text-decoration:underline;text-underline-offset:4px}
-.day-map-link{display:inline-block;margin-top:20px;font-size:12px}
+.places a{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+
 #return-choice{min-width:140px;max-width:55%;min-height:40px;border:1px solid var(--line);border-radius:4px;background:var(--paper);font:inherit;color:var(--green)}
 .budget-row:has(input:disabled){opacity:.5}
 .day-nav{grid-template-columns:repeat(9,minmax(0,1fr))}
 .route-strip{flex-wrap:wrap}
-@media(max-width:600px){.day-nav{overflow-x:auto;grid-template-columns:repeat(9,minmax(44px,1fr))}.route-strip{gap:8px}.route-label{width:100%}#dalian-map{height:430px}.dalian-days{gap:4px}.dalian-days button{padding-inline:10px}.budget-row{flex-wrap:wrap;padding-block:8px}}
-@media print{#dalian-map{height:400px}.dalian-days{display:none}.day-card{break-inside:auto}.train-ticket{break-inside:avoid}}
+@media(max-width:600px){.day-nav{overflow-x:auto;grid-template-columns:repeat(9,minmax(44px,1fr))}.route-strip{gap:8px}.route-label{width:100%}.dalian-days{gap:4px}.dalian-days button{padding-inline:10px}.budget-row{flex-wrap:wrap;padding-block:8px}}
+@media print{.dalian-days{display:none}.day-card{break-inside:auto}.train-ticket{break-inside:avoid}}
+
+/* Offline maps: the date color stays on every marker, including selection. */
+.map-legend{display:flex;gap:20px;flex-wrap:wrap;margin:0 0 14px;font-size:12px;color:var(--muted)}
+.map-legend span::before,#map .dalian-days button::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--day-color);margin-right:7px}
+#map .pin,#map .pin.hotel,#map .pin[aria-pressed=true],#map .pin.hotel[aria-pressed=true],#map .pin:hover{background:var(--day-color,var(--green))}
+#map .pin[aria-pressed=true],#map .pin:hover{box-shadow:0 0 0 5px color-mix(in srgb,var(--day-color,var(--green)) 30%,transparent),0 2px 6px #293e3550}
+#map .place b,#map .place.hotel b,#map .place[aria-pressed=true] b{background:var(--day-color,var(--green));color:white}
+#map .cluster:after{border-top-color:var(--day-color)}
+#map .dalian-sheet{height:auto;aspect-ratio:5/4;overflow:hidden}
+#map .dalian-sheet img{aspect-ratio:5/4}
+#dalian-routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dalian-routes polyline{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+#dalian-routes text{fill:currentColor;stroke:var(--card);stroke-width:10;paint-order:stroke;font:700 44px var(--sans)}
+.return-budget-group{padding-block:4px 10px}
+.return-budget-group .budget-row{border-bottom:0}
+.return-budget-options{margin-left:18px;padding-left:18px;border-left:2px solid var(--line)}
+.lodging-formula{display:block;font-size:11px;color:var(--muted);margin:4px 0}
+@media(max-width:600px){.return-budget-options{margin-left:8px;padding-left:12px}.return-budget-options .budget-row{flex-wrap:nowrap}.lodging-formula{font-size:10px}}

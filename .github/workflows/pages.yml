@@ -26,7 +26,7 @@ jobs:
       - name: Prepare public files
         run: |
           mkdir public
-          cp index.html style.css script.js dalian.js shenyang.webp oldtown.webp public/
+          cp index.html style.css script.js dalian.js dalian.webp shenyang.webp oldtown.webp public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

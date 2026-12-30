@@ -1,5 +1,6 @@
 "use strict";
 
+const mapDayColors = {2:"#2b5147",3:"#91512f",4:"#365f91"};
 const storageKey = "winter-trip-2027:checklist:v1";
 function checklist(key, selector, counter, unit) {
   const checks = [...document.querySelectorAll("["+selector+"]")];
@@ -118,6 +119,7 @@ function placeButton(i, pin, day = selectedDay) {
   button.className = pin ? "pin" : "place";
   button.dataset.index = i;
   button.dataset.day = day;
+  button.style.cssText = `--day-color:${mapDayColors[day]}`;
   button.setAttribute("aria-pressed", String(i === selected && day === selectedDay));
   const marker = i === hotel ? "住" : i === dinner ? "食" : i+1;
   if (i === hotel) button.classList.add("hotel");
@@ -157,6 +159,7 @@ async function drawMap(detail) {
     const group = document.createElement("button");
     group.type = "button";
     group.className = "pin cluster";
+    group.style.cssText = `--day-color:${mapDayColors[3]}`;
     group.setAttribute("aria-label","放大老城，查看第 4 至 7 站");
     group.textContent = "4–7";
     group.onclick = () => selectStop(3, 3);
@@ -202,6 +205,8 @@ try {
   const value = JSON.parse(localStorage.getItem(budgetKey) || "{}");
   if (value && typeof value === "object" && !Array.isArray(value)) budgetSaved = value;
 } catch { /* Use defaults when storage is unavailable. */ }
+const hotelRevision = "720+582+712/6:v1";
+if (budgetSaved.hotelRevision !== hotelRevision) budgetSaved.hotel = "335.67";
 if (["c1301", "k6067"].includes(budgetSaved.returnChoice)) returnChoice.value = budgetSaved.returnChoice;
 for (const input of budgetInputs) {
   const saved = budgetSaved[input.dataset.budget];
@@ -213,7 +218,7 @@ for (const input of redeemInputs) {
 }
 function updateBudget(save = false) {
   let cash = 0, redeemed = 0, pending = 0;
-  const values = { returnChoice: returnChoice.value };
+  const values = { returnChoice: returnChoice.value, hotelRevision };
   for (const input of redeemInputs) values[`redeem:${input.dataset.redeem}`] = input.checked;
   for (const input of budgetInputs) {
     values[input.dataset.budget] = input.value;

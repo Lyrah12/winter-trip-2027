@@ -1,0 +1,12 @@
+{
+  "left": 6861.15,
+  "top": 3132.05,
+  "width": 5.25,
+  "height": 4.2,
+  "pixels": [
+    1800,
+    1440
+  ],
+  "zoom": 13,
+  "source": "https://tiles.openfreemap.org/planet/20261227_080001_pt/{z}/{x}/{y}.pbf"
+}

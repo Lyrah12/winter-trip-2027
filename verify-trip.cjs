@@ -51,10 +51,11 @@ function environment(saved = new Map()) {
 (async () => {
   const env = environment();
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(env.get('#budget-total').textContent, '¥224.50');
+  assert.equal(env.get('#budget-total').textContent, '¥560.17');
   assert.equal(env.get('#budget-redeemed').textContent, '¥225.00');
-  assert.equal(env.get('#budget-pending').textContent, '4 项');
+  assert.equal(env.get('#budget-pending').textContent, '3 项');
   const hotel = env.inputs.find(input => input.dataset.budget === 'hotel');
+  assert.equal(hotel.value, '335.67');
   hotel.value = '240.25'; hotel.events.input();
   assert.equal(env.get('#budget-total').textContent, '¥464.75');
   const train = env.redeems.find(input => input.dataset.redeem === 'v716');
@@ -104,26 +105,32 @@ function environment(saved = new Map()) {
   assert.equal(k6067.disabled, true);
   choice.get('#return-choice').value = 'k6067'; choice.get('#return-choice').events.change();
   assert.equal(choice.get('#budget-redeemed').textContent, '¥226.00');
-  assert.equal(choice.get('#budget-total').textContent, '¥224.50');
+  assert.equal(choice.get('#budget-total').textContent, '¥560.17');
   assert.equal(k6067.disabled, false);
   assert.equal(c1301.disabled, true);
   const kRedeem = choice.redeems.find(input => input.dataset.redeem === 'k6067');
   kRedeem.checked = false; kRedeem.events.input();
-  assert.equal(choice.get('#budget-total').textContent, '¥242.50');
+  assert.equal(choice.get('#budget-total').textContent, '¥578.17');
   assert.equal(choice.get('#budget-redeemed').textContent, '¥208.00');
   c1301.value = ''; c1301.events.input();
-  assert.equal(choice.get('#budget-pending').textContent, '4 项');
+  assert.equal(choice.get('#budget-pending').textContent, '3 项');
   const choiceReload = environment(choice.saved);
   assert.equal(choiceReload.get('#return-choice').value, 'k6067');
-  assert.equal(choiceReload.get('#budget-total').textContent, '¥242.50');
+  assert.equal(choiceReload.get('#budget-total').textContent, '¥578.17');
   choice.get('#return-choice').value = 'c1301'; choice.get('#return-choice').events.change();
-  assert.equal(choice.get('#budget-pending').textContent, '5 项');
+  assert.equal(choice.get('#budget-pending').textContent, '4 项');
   const legacy = environment(new Map([['winter-trip-2027:budget:v1', JSON.stringify({hotel:'100',return:'300','redeem:v716':false})]]));
-  assert.equal(legacy.get('#budget-total').textContent, '¥379.00');
+  assert.equal(legacy.get('#budget-total').textContent, '¥614.67');
+  assert.equal(legacy.inputs.find(input=>input.dataset.budget==='hotel').value,'335.67');
   for (const day of [5,6,7,8]) {
     env.run(`selectDalianDay(${day})`);
     assert.equal(env.run('dalianDay'), day);
     assert.equal(env.get('#dalian-order').children.length, env.run('dalianDays.find(d=>d.day===dalianDay).stops.length'));
+    const expectedPins=env.run('dalianDays.find(d=>d.day===dalianDay).stops.filter(stop=>stop[2]).length');
+    assert.equal(env.get('#dalian-pins').children.length,expectedPins);
+    for(const pin of env.get('#dalian-pins').children) assert.match(pin.style.cssText,/--day-color:/);
+    const points=env.run('dalianDays.find(d=>d.day===dalianDay).stops.filter(stop=>stop[2]).map(stop=>projectDalian(stop[2]))');
+    for(const [x,y] of points) assert.ok(x>0 && x<1800 && y>0 && y<1440);
   }
   env.run('selectDalianDay(7); selectDalianStop(4)');
   assert.equal(env.get('#dalian-spot').children[1].textContent, '跨海大桥观景点');
@@ -140,5 +147,17 @@ function environment(saved = new Map()) {
   assert.ok(!html.includes('待一起填满'));
   assert.match(html,/15 小时 24 分钟/);
   assert.match(html,/02:21<sup>\+1 天/);
-  console.log('PASS: budget totals, mutually exclusive returns, redemption, blank/invalid amounts, saved/legacy budgets, blocked storage, Shenyang routes, map races, Dalian days/stops/city switching, navigation links and nine-day content.');
+  assert.ok(!html.includes('day-map-link'));
+  assert.ok(!html.includes('两班均计划兑换'));
+  assert.match(html,/class="return-budget-options"/);
+  assert.match(html,/value="335.67"/);
+  const dalianScript=fs.readFileSync('dalian.js','utf8');
+  assert.ok(!/leaflet|tile\.openstreetmap|unpkg\.com|fetch\(/i.test(dalianScript));
+  assert.match(html,/src="\.\/dalian.webp"/);
+  assert.equal(fs.readFileSync('dalian.webp').toString('ascii',8,12),'WEBP');
+  for(const day of [2,3,4]) {
+    env.run(`selectStop(hotel,${day})`);
+    assert.match(env.get('#route-order').children[0].children[0].style.cssText,/--day-color:/);
+  }
+  console.log('PASS: offline map projection/markers, per-day map colors, hotel default/migration, saved edits, mutually exclusive return budget, existing routes, removed copy/links and grouped ticket content.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
