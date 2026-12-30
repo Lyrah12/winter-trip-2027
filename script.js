@@ -35,7 +35,7 @@ function markDay(id) {
     else link.removeAttribute("aria-current");
   }
 }
-markDay(/^#day[1-8]$/.test(location.hash) ? location.hash.slice(1) : "day1");
+markDay(/^#day[1-9]$/.test(location.hash) ? location.hash.slice(1) : "day1");
 for (const link of dayLinks) link.addEventListener("click", () => markDay(link.hash.slice(1)));
 if ("IntersectionObserver" in window) {
   const visible = new Set();
@@ -193,6 +193,7 @@ for (const day of [2,3,4]) {
 }
 selectStop(0);
 
+const returnChoice = document.querySelector("#return-choice");
 const budgetKey = "winter-trip-2027:budget:v1";
 const budgetInputs = [...document.querySelectorAll("[data-budget]")];
 const redeemInputs = [...document.querySelectorAll("[data-redeem]")];
@@ -201,6 +202,7 @@ try {
   const value = JSON.parse(localStorage.getItem(budgetKey) || "{}");
   if (value && typeof value === "object" && !Array.isArray(value)) budgetSaved = value;
 } catch { /* Use defaults when storage is unavailable. */ }
+if (["c1301", "k6067"].includes(budgetSaved.returnChoice)) returnChoice.value = budgetSaved.returnChoice;
 for (const input of budgetInputs) {
   const saved = budgetSaved[input.dataset.budget];
   if (typeof saved === "string" && (saved === "" || (Number.isFinite(Number(saved)) && Number(saved) >= 0 && Number(saved) <= 1000000))) input.value = saved;
@@ -211,10 +213,16 @@ for (const input of redeemInputs) {
 }
 function updateBudget(save = false) {
   let cash = 0, redeemed = 0, pending = 0;
-  const values = {};
+  const values = { returnChoice: returnChoice.value };
   for (const input of redeemInputs) values[`redeem:${input.dataset.redeem}`] = input.checked;
   for (const input of budgetInputs) {
     values[input.dataset.budget] = input.value;
+    const alternative = ["c1301", "k6067"].includes(input.dataset.budget);
+    const excluded = alternative && input.dataset.budget !== returnChoice.value;
+    input.disabled = excluded;
+    const toggle = redeemInputs.find(item => item.dataset.redeem === input.dataset.budget);
+    if (toggle) toggle.disabled = excluded;
+    if (excluded) continue;
     if (input.value === "" || !input.validity.valid) { pending++; continue; }
     const cents = Math.round(Number(input.value) * 100);
     if (values[`redeem:${input.dataset.budget}`]) redeemed += cents;
@@ -228,4 +236,5 @@ function updateBudget(save = false) {
   if (save) try { localStorage.setItem(budgetKey, JSON.stringify(values)); } catch { /* Edits still work in this page. */ }
 }
 for (const input of [...budgetInputs, ...redeemInputs]) input.addEventListener("input", () => updateBudget(true));
+returnChoice.addEventListener("change", () => updateBudget(true));
 updateBudget();
