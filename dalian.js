@@ -392,7 +392,7 @@ function setDalianView(view) {
     document.querySelector("#dalian-image-"+key).hidden=key!==view;
     document.querySelector("#dalian-view-"+key).setAttribute("aria-pressed",String(key===view));
   }
-  document.querySelector("#dalian-map-caption").textContent=dalianViews[view].name+" · 离线底图";
+  document.querySelector("#dalian-map-caption").textContent=dalianViews[view].name;
   drawDalianOverview(dalianDays.find(day=>day.day===dalianDay));
 }
 function selectDalianDay(day,changeView=true) {
@@ -417,7 +417,7 @@ document.querySelector("#city-shenyang").onclick=()=>showTripCity("shenyang");
 document.querySelector("#city-dalian").onclick=()=>showTripCity("dalian");
 for(const day of dalianDays) {
   const button=document.createElement("button");button.type="button";
-  button.dataset.dalianDay=day.day;button.style.cssText=`--day-color:${dalianColors[day.day]}`;button.textContent=`01.${19+day.day} · Day ${day.day}`;
+  button.dataset.dalianDay=day.day;button.style.cssText=`--day-color:${dalianColors[day.day]}`;button.textContent=`01.${19+day.day}`;
   button.onclick=()=>selectDalianDay(day.day);document.querySelector(".dalian-days").append(button);
 }
 for(const key of Object.keys(dalianViews)) document.querySelector("#dalian-view-"+key).onclick=()=>setDalianView(key);

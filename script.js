@@ -252,7 +252,7 @@ function updateBudget(save = false) {
   document.querySelector("#budget-total").textContent = money(cash);
   document.querySelector("#budget-redeemed").textContent = money(redeemed);
   document.querySelector("#budget-pending").textContent = `${pending} 项`;
-  document.querySelector("#budget-status").textContent = pending ? "未填写或金额无效的项目尚未计入，当前金额为部分预算。" : "全部项目已填写，以上为每人现金预算。";
+  document.querySelector("#budget-status").textContent = pending ? "待补充或无效金额尚未计入合计。" : "全部项目已填写 · 每人现金预算。";
   if (save) try { localStorage.setItem(budgetKey, JSON.stringify(values)); } catch { /* Edits still work in this page. */ }
 }
 for (const input of [...budgetInputs, ...redeemInputs]) input.addEventListener("input", () => updateBudget(true));
